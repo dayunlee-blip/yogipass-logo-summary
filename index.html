@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+</head>
+<body>
+<title>요기패스 2D 로고 교체 화면</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: single reading column, change summary up top, three screen tables with sticky section heads */
+:root {
+  --bg: #ffffff;
+  --surface: #f8f5f6;
+  --fg: #1c1418;
+  --muted: #6c6066;
+  --line: #ebe3e6;
+  --red: #FA0050;
+  --red-soft: #fff0f5;
+  --old: #9a8d93;
+  --f-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141013; --surface: #1e181c; --fg: #f1eaee; --muted: #a8999f;
+    --line: #2e252a; --red: #ff3a7a; --red-soft: #2a1520; --old: #7c6e74; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141013; --surface: #1e181c; --fg: #f1eaee; --muted: #a8999f;
+  --line: #2e252a; --red: #ff3a7a; --red-soft: #2a1520; --old: #7c6e74; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--f-body);
+  font-size: 15px; line-height: 1.6;
+}
+.wrap {
+  max-width: 920px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+  display: flex; flex-direction: column; gap: 40px;
+}
+header { display: flex; flex-direction: column; gap: 10px; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; color: var(--red); text-transform: uppercase; }
+h1 { margin: 0; font-size: clamp(24px, 4vw, 32px); line-height: 1.3; font-weight: 700; text-wrap: balance; }
+.counts { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
+.counts li { font-size: 13px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; }
+.counts b { color: var(--fg); font-variant-numeric: tabular-nums; }
+
+.changes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.change { background: var(--surface); border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.change h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.change p { margin: 0; font-size: 16px; font-weight: 500; }
+.hex { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-family: var(--f-mono); font-size: 16px; }
+.sw { display: inline-block; width: 18px; height: 18px; border-radius: 4px; vertical-align: -3px; margin-right: 6px; }
+.hex .from { color: var(--old); text-decoration: line-through; }
+.hex .arrow { color: var(--muted); }
+
+.scope { border-left: 3px solid var(--red); padding: 4px 0 4px 16px; display: flex; flex-direction: column; gap: 4px; }
+.scope p { margin: 0; }
+.scope .out { color: var(--muted); font-size: 14px; }
+
+section.group { display: flex; flex-direction: column; gap: 12px; }
+.ghead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 2px solid var(--fg); padding-bottom: 8px; }
+.ghead h2 { margin: 0; font-size: 19px; font-weight: 700; }
+.ghead h2 small { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 6px; }
+.ghead a { font-size: 13px; font-weight: 600; color: var(--red); text-decoration: none; }
+.ghead a:hover, .ghead a:focus-visible { text-decoration: underline; }
+a:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; border-radius: 2px; }
+
+.tbl { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 560px; }
+th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .04em; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+td { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 14px; }
+td.no { font-family: var(--f-mono); font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; width: 64px; }
+td.screen { font-weight: 600; width: 180px; }
+.items { display: flex; flex-direction: column; gap: 4px; }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 4px; margin-right: 6px; vertical-align: 1px; white-space: nowrap; }
+.t-basic { background: var(--surface); color: var(--fg); border: 1px solid var(--line); }
+.t-plus { background: var(--fg); color: var(--bg); }
+.t-sym { background: var(--red-soft); color: var(--red); }
+.t-bp { background: var(--surface); color: var(--fg); border: 1px dashed var(--muted); }
+.shots { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.shot { padding: 0 0 22px; border: 1px solid var(--line); border-radius: 6px; background: #2f2f33; cursor: zoom-in; overflow: hidden; width: 150px; height: 190px; display: block; position: relative; }
+.shot img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.shot:hover, .shot:focus-visible { border-color: var(--red); outline: none; box-shadow: 0 0 0 2px var(--red); }
+.lb { position: fixed; inset: 0; z-index: 50; background: #151215; display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) max(12px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 12px) max(12px, env(safe-area-inset-left, 0px)); gap: 10px; }
+.lb-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #fff; }
+.lb-bar b { font-size: 15px; }
+.lb-bar .zoom { display: flex; gap: 6px; }
+.lb button.ctl { background: rgba(255,255,255,.12); color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.lb button.ctl:hover, .lb button.ctl:focus-visible { background: rgba(255,255,255,.24); outline: none; }
+.lb button.ctl:disabled { opacity: .35; cursor: default; }
+.lb-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; }
+.lb-view { overflow: auto; border-radius: 8px; background: #2a2a2e; padding: 12px; min-width: 0; }
+.pic { position: relative; margin: 0 auto; width: fit-content; max-width: 100%; }
+.pic img { display: block; max-width: 100%; height: auto; }
+.lb-zooms { overflow: auto; color: #fff; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.lb-hint { margin: 0; font-size: 12px; line-height: 1.5; color: rgba(255,255,255,.7); }
+.zgrid { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.ztile { position: relative; border: 1px solid rgba(255,255,255,.2); border-radius: 6px; background-color: #fff; background-repeat: no-repeat; cursor: pointer; padding: 0; max-width: 100%; flex: none; }
+.ztile:hover, .ztile:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ztile i { position: absolute; left: 4px; top: 4px; font-style: normal; font-size: 11px; font-weight: 700; background: #ff1f4f; color: #fff; border-radius: 999px; min-width: 18px; height: 18px; line-height: 18px; text-align: center; padding: 0 4px; }
+.mark, .zmark { position: absolute; border: 2px solid #ff1f4f; border-radius: 3px; box-shadow: 0 0 0 1px #fff, 0 0 0 3px rgba(255,31,79,.25); pointer-events: none; box-sizing: border-box; }
+.pic .mark { border-width: 3px; }
+.pic .mark::after { content: attr(data-n); position: absolute; left: -3px; top: -20px; font-size: 11px; font-weight: 700; color: #fff; background: #ff1f4f; border-radius: 4px; padding: 0 5px; line-height: 17px; }
+.mark.flash { animation: flash 1.2s ease 2; }
+@keyframes flash { 50% { background: rgba(255,31,79,.35); } }
+@media (prefers-reduced-motion: reduce) { .mark.flash { animation: none; background: rgba(255,31,79,.3); } }
+.shot .lay { position: absolute; }
+.shot .lay .mark { border-width: 1.5px; box-shadow: none; }
+.shot .cap { position: absolute; left: 0; right: 0; bottom: 0; font-size: 11px; font-weight: 600; color: #fff; background: rgba(0,0,0,.6); padding: 3px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+@media (max-width: 760px) { .lb-body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; } .lb-zooms { max-height: 34vh; } .zgrid { flex-direction: row; flex-wrap: wrap; } }
+@media (max-width: 600px) { .wrap { padding-block: 24px 48px; gap: 32px; } .shot { width: 120px; height: 160px; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">요기패스 · 로고 교체</span>
+    <h1>요기요와 주바요 2D 로고 교체 화면 요약</h1>
+    <ul class="counts">
+      <li>요기요 홈·검색·샵상세·브랜드관 <b>18</b>개</li>
+      <li>요기요 장바구니·주문·멤버십 <b>28</b>개</li>
+      <li>주바요 <b>10</b>개</li>
+    </ul>
+  </header>
+
+  <div class="changes">
+    <div class="change">
+      <h3>워드마크 크기</h3>
+      <p>Basic·Plus 로고의 한글 ‘요기패스’ 워드마크 확대</p>
+    </div>
+    <div class="change">
+      <h3>요기요레드 컬러값</h3>
+      <div class="hex">
+        <span class="from"><span class="sw" style="background:#FF0050"></span>#FF0050</span>
+        <span class="arrow">→</span>
+        <span><span class="sw" style="background:#FA0050"></span>#FA0050</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="scope">
+    <p><b>교체 대상</b> 2D 요기패스 Basic·Plus 로고와 컬러 심볼</p>
+    <p class="out">3D 로고와 흰색 심볼은 제외합니다.</p>
+  </div>
+
+  <section class="group">
+    <div class="ghead">
+      <h2>요기요 홈·검색·샵상세·브랜드관<small>1–18</small></h2>
+      <a href="https://www.figma.com/design/8B2Vqf5Q9JaAHbXOt5zCGE/?node-id=1-48" target="_blank" rel="noopener">Figma에서 보기 ↗</a>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>번호</th><th>화면</th><th>교체 자산과 노출 위치</th></tr></thead>
+      <tbody>
+        <tr><td class="no">1</td><td class="screen">배달홈</td><td><div class="items"><div><span class="tag t-sym">컬러 심볼</span>상단 요기패스 필터</div></div></td></tr>
+        <tr><td class="no">2–5</td><td class="screen">샵리스트·스윔레인</td><td><div class="items"><div><span class="tag t-sym">컬러 심볼</span>하단 가입 넛지, 일반·세로형·가로형 가게 카드</div></div></td></tr>
+        <tr><td class="no">6</td><td class="screen">요기더적립</td><td><div class="items"><div><span class="tag t-sym">컬러 심볼</span>스페셜적립관 요기패스 필터</div></div></td></tr>
+        <tr><td class="no">7</td><td class="screen">포장홈</td><td><div class="items"><div><span class="tag t-sym">컬러 심볼</span>지도 위 가입 넛지</div></div></td></tr>
+        <tr><td class="no">8–10</td><td class="screen">검색결과</td><td><div class="items"><div><span class="tag t-sym">컬러 심볼</span>할인랭킹 가게 카드, 상단 필터, 가게 탭 가입 넛지</div></div></td></tr>
+        <tr><td class="no">11–16</td><td class="screen">샵상세</td><td><div class="items">
+          <div><span class="tag t-basic">Basic</span>배달비 무료·할인 표시와 적립·할인 영역</div>
+          <div><span class="tag t-plus">Plus</span>가입·변경 넛지와 하단 주문 버튼 위 가입 안내</div>
+          <div><span class="tag t-sym">컬러 심볼</span>배달비 안내, 가게·영양성분 정보, 하단 주문 버튼 위 무료배달 안내</div>
+        </div></td></tr>
+        <tr><td class="no">17–18</td><td class="screen">브랜드·프랜차이즈관</td><td><div class="items">
+          <div><span class="tag t-basic">Basic</span>적립·할인 영역</div>
+          <div><span class="tag t-plus">Plus</span>가입 배너</div>
+        </div></td></tr>
+        <tr><td class="no">추가</td><td class="screen">기획전·이벤트 페이지 가게 리스트</td><td><div class="items">
+          <div><span class="tag t-sym">컬러 심볼</span>가게명 앞 요기패스 심볼 (현재 구 심볼 노출, Figma 미반영 · 확인 필요)</div>
+        </div></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="group">
+    <div class="ghead">
+      <h2>요기요 장바구니·주문·멤버십<small>19–46</small></h2>
+      <a href="https://www.figma.com/design/8B2Vqf5Q9JaAHbXOt5zCGE/?node-id=5175-444515" target="_blank" rel="noopener">Figma에서 보기 ↗</a>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>번호</th><th>화면</th><th>교체 자산과 노출 위치</th></tr></thead>
+      <tbody>
+        <tr><td class="no">19</td><td class="screen">마이요기요 → 포인트 관리</td><td><div class="items"><div><span class="tag t-plus">Plus</span>포인트 상세의 미구독자 가입 넛지</div></div></td></tr>
+        <tr><td class="no">20–22</td><td class="screen">멀티 장바구니</td><td><div class="items">
+          <div><span class="tag t-basic">Basic</span>푸드 결제 상세의 배달비·포인트 적립 줄, 요마트 결제 상세의 배달요금 줄</div>
+          <div><span class="tag t-plus">Plus</span>푸드 프로모션 배너</div>
+          <div><span class="tag t-sym">컬러 심볼</span>푸드 가입 배너와 상단 배달 안내</div>
+        </div></td></tr>
+        <tr><td class="no">23–27</td><td class="screen">요마트</td><td><div class="items">
+          <div><span class="tag t-basic">Basic</span>주문서 할인수단·배달비 무료 줄, 주문완료 결제 상세</div>
+          <div><span class="tag t-plus">Plus</span>주문서 할인수단</div>
+          <div><span class="tag t-sym">컬러 심볼</span>주문서 총 할인, 점포 변경·배달유형 선택, 상품상세 배달비 안내</div>
+        </div></td></tr>
+        <tr><td class="no">28–34</td><td class="screen">주문서</td><td><div class="items">
+          <div><span class="tag t-basic">Basic</span>가입 넛지의 무료배달 안내, 할인수단, 할인·포인트 상세</div>
+          <div><span class="tag t-plus">Plus</span>비회원 혜택 카드, 추가 적립 가입 넛지, 할인수단</div>
+          <div><span class="tag t-sym">컬러 심볼</span>주문유형 변경, 배달비 자세히, 하단 무료배달 혜택·총 할인 안내</div>
+        </div></td></tr>
+        <tr><td class="no">35–37</td><td class="screen">주문완료</td><td><div class="items">
+          <div><span class="tag t-basic">Basic</span>주문 상세의 배달비·즉시할인</div>
+          <div><span class="tag t-plus">Plus</span>다음 주문 적립 넛지</div>
+          <div><span class="tag t-sym">컬러 심볼</span>상단 총 할인·적립 안내와 이어서 주문하기 가게 카드</div>
+        </div></td></tr>
+        <tr><td class="no">38–39</td><td class="screen">마이요기요 → 구독자</td><td><div class="items"><div><span class="tag t-bp">Basic·Plus</span>멤버십 카드의 이용 상태와 혜택 유지 안내</div></div></td></tr>
+        <tr><td class="no">40–42</td><td class="screen">마이 멤버십</td><td><div class="items"><div><span class="tag t-bp">Basic·Plus</span>구독관리 상단, 상품 관리·변경·예약, 해지 흐름의 유지·전환 안내</div></div></td></tr>
+        <tr><td class="no">43</td><td class="screen">간편 가입·전환 바텀시트</td><td><div class="items"><div><span class="tag t-bp">Basic·Plus</span>샵상세·주문서·다음 회차 전환의 상품명</div></div></td></tr>
+        <tr><td class="no">44</td><td class="screen">정기결제 금액 변경 동의</td><td><div class="items"><div><span class="tag t-sym">컬러 심볼</span>금액 변경 동의 화면</div></div></td></tr>
+        <tr><td class="no">45</td><td class="screen">마이 멤버십 → 결제내역 (POST MVP)</td><td><div class="items"><div><span class="tag t-bp">Basic·Plus</span>결제내역 디자인의 관리 화면 상단</div></div></td></tr>
+        <tr><td class="no">46</td><td class="screen">배달홈·장바구니 (12월 시안)</td><td><div class="items">
+          <div><span class="tag t-plus">Plus</span>혜택 배너</div>
+          <div><span class="tag t-sym">컬러 심볼</span>배달홈 요기패스 필터</div>
+        </div></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="group">
+    <div class="ghead">
+      <h2>주바요<small>47–56</small></h2>
+      <a href="https://www.figma.com/design/8B2Vqf5Q9JaAHbXOt5zCGE/?node-id=3240-248240" target="_blank" rel="noopener">Figma에서 보기 ↗</a>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>번호</th><th>화면</th><th>교체 자산과 노출 위치</th></tr></thead>
+      <tbody>
+        <tr><td class="no">47–48</td><td class="screen">배달홈</td><td><div class="items"><div><span class="tag t-sym">컬러 심볼</span>상단 요기패스 필터, 일반·세로형 가게 카드와 메뉴 추천 스윔레인</div></div></td></tr>
+        <tr><td class="no">49–51</td><td class="screen">샵상세</td><td><div class="items">
+          <div><span class="tag t-basic">Basic</span>한집배달 무료 표시와 멤버십 즉시할인</div>
+          <div><span class="tag t-sym">컬러 심볼</span>배달요금 표 머리글과 가게·원산지 정보의 배달 유형 제목</div>
+        </div></td></tr>
+        <tr><td class="no">52</td><td class="screen">마이요기요</td><td><div class="items"><div><span class="tag t-plus">Plus</span>미구독자 멤버십 시작하기</div></div></td></tr>
+        <tr><td class="no">53–55</td><td class="screen">주문서</td><td><div class="items">
+          <div><span class="tag t-basic">Basic</span>할인수단과 결제 상세의 배달비 할인</div>
+          <div><span class="tag t-plus">Plus</span>할인수단</div>
+          <div><span class="tag t-sym">컬러 심볼</span>가게명, 적용 완료 토스트, 총 할인·무료배달 안내</div>
+        </div></td></tr>
+        <tr><td class="no">56</td><td class="screen">주문내역 → 주문상세</td><td><div class="items"><div><span class="tag t-basic">Basic</span>결제 내역의 배달비 할인</div></div></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</div>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-labelledby="lb-title">
+  <div class="lb-bar">
+    <b id="lb-title"></b>
+    <div class="zoom">
+      <button class="ctl" id="lb-prev" type="button" aria-label="이전 이미지">←</button>
+      <button class="ctl" id="lb-next" type="button" aria-label="다음 이미지">→</button>
+      <button class="ctl" id="lb-close" type="button">닫기 ✕</button>
+    </div>
+  </div>
+  <div class="lb-body">
+    <div class="lb-view" id="lb-view"><div class="pic" id="lb-pic"><img id="lb-img" alt=""></div></div>
+    <aside class="lb-zooms" aria-label="수정할 곳 확대">
+      <p class="lb-hint">빨간 박스가 교체할 로고·심볼 위치예요. 확대 화면을 누르면 원본에서 위치를 보여줘요.</p>
+      <div id="lb-zooms" class="zgrid"></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+var BOXES = {"r01-filter":[[78.79,23.5,4.33,1.34]],"r02-nudge":[[54.68,11,14.87,3.38],[7.19,73,17.27,2.5],[8.12,96.46,3.14,1.25]],"r02-symbol":[[7.21,39.25,1.52,1.92],[7.21,55.48,1.52,1.84],[0.66,89.41,1.74,2.16],[35.27,84,1.69,2.16],[72.32,52.85,1.3,1.84],[80.49,52.85,1.47,1.84],[81.1,81.21,1.3,1.84],[97.43,81.21,1.24,1.84]],"r06-filter":[[74.91,40.38,4.29,1.41]],"r07-nudge":[[7.19,25.19,3.33,1.62]],"r07-subscriber":[[4.9,32.5,2.52,1.67],[55.56,32.5,2.52,1.67]],"r08-filter":[[54.77,18.93,4.17,1.48]],"r08-ranking":[[3.26,74.19,2.78,1.68],[45.34,74.19,2.78,1.68],[79.61,74.19,2.72,1.68]],"r08-search":[[31.73,17,17.31,3.75],[6.27,24.07,3.36,1.69]],"r11-nonsub":[[16.8,38.22,3.94,1.29],[59.77,38.22,3.94,1.29],[62.13,52.11,3.86,1.29],[3.61,62.72,14.08,2.51],[46.58,65.44,9.76,2.51],[48.62,74.16,7.32,1.62],[4.08,95.77,8.11,1.79]],"r11-benefit":[[9.65,2.67,19.29,1.28],[17.41,17.28,17.41,1.17],[24.24,33.11,17.41,1.17],[17.41,52.06,17.41,1.22],[24.24,69.33,17.41,1.22],[17.41,83.06,17.41,1.17]],"r11-joined":[[3.38,20.17,7.47,3.51],[44.6,21.99,9.69,7.73],[74.93,50.36,5.52,2.6],[93.54,50.36,2.41,2.43],[83.88,74.92,3.36,1.94],[74.38,86.34,2.02,2.35]],"r11-basic":[[1,81.79,10.5,4.64],[46.16,20.41,3.24,3.44],[78.5,25.83,5.5,12.91]],"r11-symbol":[[6.6,50.36,4.91,2.06],[11.93,62.6,3.36,1.99],[5.43,79.84,2.02,1.92],[55.04,79.43,1.86,1.85],[75.38,33.39,1.86,1.85],[75.38,49.28,1.86,1.85],[75.38,65.17,1.86,1.85],[75.38,81.05,1.86,1.85]],"r17-brand":[[2.88,73,7.24,5.11],[45.6,51.41,3.02,2.25],[46.54,55.7,3.02,2.25],[42.16,70.78,3.08,2.25],[32.43,85.86,6.13,2.89],[73.4,52.13,4.4,3.84]],"r19-point":[[13.54,13.22,9.52,1.11]],"r20-cart":[[6.5,82.83,13.41,2.06],[6.79,95.55,2.97,1.28]],"r20-symbol":[[35.94,41.16,3.81,1.17],[61.18,71.25,10,1.75],[67.06,80,9.41,1.75]],"r23-order":[[10.66,64.83,2.13,2.89],[17.77,27.49,3.08,3.67],[36.66,28.01,2.97,3.15],[50.38,27.75,3.08,3.67],[66.71,27.75,4.36,3.67],[94.99,60.31,2.13,2.89],[86.88,75.81,1.24,2.76]],"r23-complete":[[17.57,55.49,3.19,1.46],[82.77,76.88,4.91,1.24]],"r23-bottomup":[[15.16,54.52,1.69,1.87],[15.16,63.73,1.69,1.87],[15.16,72.94,1.69,1.8],[15.16,82.15,1.69,1.8],[39.43,71.32,2.02,2.09],[39.43,78.76,2.02,2.17],[91.88,87.83,1.86,1.95]],"r28-nonmember":[[17.74,22.94,9.96,1.17],[67.12,43.17,9.96,1.17],[67.12,60.56,9.96,1.17]],"r28-join-basic":[[18.49,31.26,2.8,2.42],[34.71,35.26,3.86,2.86],[27.54,32.55,3.13,3.94],[43.77,37.53,3.36,5.56],[67.6,34.07,5.08,5.56],[1.6,39.91,2.36,2.75],[1.6,85.15,3.52,2.64],[93.49,37.86,1.97,2.32],[86.1,82.99,3.52,2.64]],"r28-join-plus":[[0.93,22.1,4.52,2.97],[20.66,26.65,3.19,2.97],[63.93,22.4,5.8,10.03],[92.16,29.68,2.19,2.36],[92.93,37.45,2.19,2.26],[93.1,61.7,2.08,2.36],[89.43,77.66,1.47,2.26]],"r28-symbol":[[3.27,25.69,1.3,2.92],[26.6,46.42,4.86,3.8],[48.82,40.67,3.47,2.8],[64.1,40.42,3.36,3.8],[83.21,40.42,4.86,3.8],[33.27,87.62,1.36,2.8]],"r28-fee":[[61.22,34.88,10.2,1.62],[65.65,40.88,9.18,1.5],[70.07,57.63,9.52,1.62],[70.07,64.62,9.52,1.62],[32.78,81.72,5.89,1.61]],"r28-paydetail":[[15.1,24.85,2.86,1.67],[16.21,29.45,2.86,1.73],[17.16,42.01,2.86,1.73],[17.16,47.18,2.86,1.73],[5.49,55.38,1.74,1.6],[11.27,66.49,5.24,1.73],[41.16,21.19,2.86,1.73],[42.21,28.06,2.86,1.73],[54.54,23.27,3.86,2.11],[42.49,74.62,2.86,1.73],[43.21,86.04,2.86,1.73],[54.54,91.72,5.63,2.11],[92.04,17.15,2.86,1.73],[93.04,70.71,2.86,1.67]],"r35-complete":[[54.77,24.25,10.55,1.62],[61.62,35.64,2.6,1.27]],"r35-benefit":[[33.2,25.34,4.8,1.82],[33.75,81.89,4.8,1.82],[35.1,94.62,4.8,1.82]],"r35-symbol":[[29.85,43.05,4.78,1.45],[32.88,53.55,4.7,1.45],[33.36,83,4.7,1.5],[34.71,93.67,4.78,1.5],[68.87,29.39,2.87,1.5],[68.87,44.61,2.87,1.5]],"j47-home":[[68.08,15.72,4.56,0.67],[48.53,33.61,4.23,0.67],[40.39,41.94,4.56,0.72],[40.39,53.78,5.54,0.78],[40.39,67.33,5.54,0.78],[7.17,80.78,5.54,0.89],[48.53,80.78,6.51,0.89],[40.39,88.22,5.54,0.78]],"j47-list":[[28.9,3.33,4.11,1.22],[4.11,47.39,5.1,1.5],[39.38,47.39,5.1,1.5],[4.11,90.39,3.82,1.11],[39.38,90.39,3.82,1.11]],"j49-detail":[[75.21,17.49,1.58,0.85],[75.21,25.38,1.58,0.9],[6.79,32.05,3.52,0.96],[75.21,33.33,1.58,0.85],[17.48,39.44,3.52,0.96],[75.21,41.22,1.58,0.85],[56.26,41.99,1.58,0.85]],"j52-my":[[7.91,40.56,26.94,2.83]],"j53-order":[[58.33,14.83,6.67,0.89],[11.67,59.94,15.67,1.11],[63,78.28,9.67,0.78],[26,83,5,0.78]],"j53-coupon":[[2.7,2.09,1.69,1.16],[39.66,66.42,8.56,1.55],[7.51,66.48,6.2,1.43],[39.73,85.7,5.23,1.82],[71.66,85.7,7.75,1.82],[7.51,85.87,11,1.49]],"j56-detail":[[53.2,54.78,8.87,0.94]],"x01-event":[[35.8,57.6,6.8,2.4]]};
+(function () {
+  var SHOTS = {
+    "1": [["r01-filter", "배달홈 상단 요기패스 필터"]],
+    "2–5": [["r02-nudge", "샵리스트 하단 가입 넛지"], ["r02-symbol", "가게 카드·스윔레인 심볼"]],
+    "6": [["r06-filter", "요기더적립 요기패스 필터"]],
+    "7": [["r07-nudge", "지도 위 가입 넛지"], ["r07-subscriber", "구독자 넛지 (베이직·플러스)"]],
+    "8–10": [["r08-ranking", "할인랭킹 가게 카드"], ["r08-filter", "검색결과 상단 필터"], ["r08-search", "가게 탭 가입 넛지"]],
+    "11–16": [["r11-nonsub", "비회원·미구독자 혜택 영역"], ["r11-benefit", "하단 주문 버튼 위 안내"], ["r11-joined", "가입 완료 후 샵상세"], ["r11-basic", "베이직 → 플러스 변경 넛지"], ["r11-symbol", "배달비 안내·영양성분 심볼"]],
+    "17–18": [["r17-brand", "적립·할인 영역, Plus 가입 배너"]],
+    "추가": [["x01-event", "기획전 가게 리스트 (앱 화면)"]],
+    "19": [["r19-point", "포인트 상세 미구독자 넛지"]],
+    "20–22": [["r20-cart", "장바구니 가입 배너"], ["r20-symbol", "멀티 장바구니 요기패스 혜택"]],
+    "23–27": [["r23-order", "요마트 장바구니·주문서"], ["r23-complete", "배달비 안내·주문완료"], ["r23-bottomup", "점포·배달유형·상품상세 바텀시트"]],
+    "28–34": [["r28-nonmember", "비회원 가입 유도"], ["r28-join-basic", "미구독자 가입 흐름"], ["r28-join-plus", "플러스 가입 흐름"], ["r28-paydetail", "결제·포인트 상세"], ["r28-symbol", "주문유형 변경·요기패스 선택"], ["r28-fee", "배달비 자세히"]],
+    "35–37": [["r35-complete", "총 할인·적립 안내"], ["r35-benefit", "주문 상세 할인·적립 혜택"], ["r35-symbol", "주문 상세·이어서 주문하기"]],
+    "47–48": [["j47-home", "배달홈 필터·가게 카드"], ["j47-list", "샵리스트·스윔레인 (Old ver.)"]],
+    "49–51": [["j49-detail", "샵상세·배달비 안내·원산지정보"]],
+    "52": [["j52-my", "미구독자 멤버십 시작하기"]],
+    "53–55": [["j53-order", "주문서 가게명·할인수단·총 할인"], ["j53-coupon", "적용 완료 토스트·할인수단 변형"]],
+    "56": [["j56-detail", "주문상세 배달비 할인"]]
+  };
+  var PATH = "";
+  var lb = document.getElementById("lb"), img = document.getElementById("lb-img"), pic = document.getElementById("lb-pic"),
+      title = document.getElementById("lb-title"), zooms = document.getElementById("lb-zooms"), view = document.getElementById("lb-view");
+  var cur = null, lastBtn = null;
+
+  function marks(container, key, numbered) {
+    container.querySelectorAll(".mark").forEach(function (m) { m.remove(); });
+    (BOXES[key] || []).forEach(function (b, i) {
+      var m = document.createElement("span"); m.className = "mark";
+      m.style.left = b[0] + "%"; m.style.top = b[1] + "%"; m.style.width = b[2] + "%"; m.style.height = b[3] + "%";
+      if (numbered) { m.setAttribute("data-n", i + 1); m.id = "mk-" + i; }
+      container.appendChild(m);
+    });
+  }
+
+  function buildZooms(key) {
+    zooms.innerHTML = "";
+    var nw = img.naturalWidth, nh = img.naturalHeight, list = BOXES[key] || [];
+    list.forEach(function (b, i) {
+      // 박스 주변을 넉넉히 포함한 영역을 확대
+      var bw = b[2] / 100 * nw, bh = b[3] / 100 * nh, cx = (b[0] + b[2] / 2) / 100 * nw, cy = (b[1] + b[3] / 2) / 100 * nh;
+      var rw = Math.max(bw * 1.6, nw * 0.18, bh * 2.4), rh = Math.max(bh * 2.6, rw * 0.42);
+      var rx = Math.min(Math.max(cx - rw / 2, 0), Math.max(nw - rw, 0)), ry = Math.min(Math.max(cy - rh / 2, 0), Math.max(nh - rh, 0));
+      rw = Math.min(rw, nw); rh = Math.min(rh, nh);
+      var T = 260, s = T / rw, H = rh * s;
+      if (H > 200) { s = 200 / rh; T = rw * s; H = 200; }
+      var t = document.createElement("button"); t.type = "button"; t.className = "ztile";
+      t.setAttribute("aria-label", (i + 1) + "번 위치 원본에서 보기");
+      t.style.width = T + "px"; t.style.height = H + "px";
+      t.style.backgroundImage = "url('" + img.src + "')";
+      t.style.backgroundSize = (nw * s) + "px " + (nh * s) + "px";
+      t.style.backgroundPosition = (-rx * s) + "px " + (-ry * s) + "px";
+      var m = document.createElement("span"); m.className = "zmark";
+      m.style.left = ((b[0] / 100 * nw - rx) * s) + "px"; m.style.top = ((b[1] / 100 * nh - ry) * s) + "px";
+      m.style.width = (bw * s) + "px"; m.style.height = (bh * s) + "px";
+      t.appendChild(m);
+      var n = document.createElement("i"); n.textContent = i + 1; t.appendChild(n);
+      t.onclick = function () {
+        var el = document.getElementById("mk-" + i); if (!el) return;
+        el.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" });
+        el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+      };
+      zooms.appendChild(t);
+    });
+    if (!list.length) zooms.innerHTML = '<p class="lb-hint">표시된 위치가 없어요.</p>';
+  }
+
+  function show(group, idx) {
+    cur = { group: group, idx: idx };
+    var s = SHOTS[group][idx], key = s[0];
+    title.textContent = group + " · " + s[1] + "  (" + (idx + 1) + "/" + SHOTS[group].length + ")";
+    zooms.innerHTML = "";
+    img.onload = function () { buildZooms(key); };
+    img.src = PATH + key + ".jpg"; img.alt = s[1];
+    marks(pic, key, true);
+    view.scrollTop = 0; view.scrollLeft = 0;
+    document.getElementById("lb-prev").disabled = idx === 0;
+    document.getElementById("lb-next").disabled = idx === SHOTS[group].length - 1;
+  }
+  function open(group, idx, btn) {
+    lastBtn = btn; lb.hidden = false; document.body.style.overflow = "hidden";
+    show(group, idx); document.getElementById("lb-close").focus();
+  }
+  function close() { lb.hidden = true; document.body.style.overflow = ""; if (lastBtn) lastBtn.focus(); }
+  document.getElementById("lb-close").onclick = close;
+  document.getElementById("lb-prev").onclick = function () { if (cur && cur.idx > 0) show(cur.group, cur.idx - 1); };
+  document.getElementById("lb-next").onclick = function () { if (cur && cur.idx < SHOTS[cur.group].length - 1) show(cur.group, cur.idx + 1); };
+  lb.addEventListener("click", function (e) { if (e.target === lb) close(); });
+  document.addEventListener("keydown", function (e) {
+    if (lb.hidden) return;
+    if (e.key === "Escape") close();
+    if (e.key === "ArrowLeft") document.getElementById("lb-prev").click();
+    if (e.key === "ArrowRight") document.getElementById("lb-next").click();
+  });
+
+  function fitMarks(btn) {
+    var im = btn.querySelector("img"), lay = btn.querySelector(".lay");
+    if (!im.naturalWidth) return;
+    var bw = btn.clientWidth, bh = btn.clientHeight - 22, r = Math.min(bw / im.naturalWidth, bh / im.naturalHeight);
+    var w = im.naturalWidth * r, h = im.naturalHeight * r;
+    lay.style.width = w + "px"; lay.style.height = h + "px";
+    lay.style.left = (bw - w) / 2 + "px"; lay.style.top = (bh - h) / 2 + "px";
+  }
+
+  document.querySelectorAll("section.group").forEach(function (sec, gi) {
+    sec.querySelectorAll("tbody tr").forEach(function (tr) {
+      var no = tr.querySelector("td.no").textContent.trim(), list = SHOTS[no];
+      if (!list) return;
+      var wrap = document.createElement("div"); wrap.className = "shots";
+      list.forEach(function (s, i) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "shot"; b.setAttribute("aria-label", s[1] + " 크게 보기");
+        b.innerHTML = '<img loading="lazy" alt="" src="' + PATH + s[0] + '.jpg"><span class="lay"></span><span class="cap">' + s[1] + "</span>";
+        var lay = b.querySelector(".lay"); marks(lay, s[0], false);
+        var im = b.querySelector("img");
+        im.addEventListener("load", function () { fitMarks(b); });
+        b.onclick = function () { open(no, i, b); };
+        wrap.appendChild(b);
+      });
+      tr.querySelector("td:last-child").appendChild(wrap);
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
